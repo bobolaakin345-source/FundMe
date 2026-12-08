@@ -30,3 +30,9 @@ A crowdfunding smart contract in Solidity, built and tested with [Foundry](https
 **The attack:** In the test, another user deposits 5 ETH. `Attack` deposits 1 ETH, calls `withdraw()`, and keeps re-entering until the vault is empty, ending with 6 ETH.
 
 **The fix:** `SafeVault` follows checks-effects-interactions: it sets the
+
+## Deployed
+
+FundMe on Sepolia: [`0x7022eb4b2038b9731729FdAe9c97E387D2832519`](https://sepolia.etherscan.io/address/0x7022eb4b2038b9731729FdAe9c97E387D2832519)
+
+Source verified on [Sourcify](https://sourcify.dev/server/verify-ui/jobs/bd09b2cf-bf50-417c-8c70-3431563914fb).
