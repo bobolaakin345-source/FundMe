@@ -29,7 +29,7 @@ A crowdfunding smart contract in Solidity, built and tested with [Foundry](https
 
 **The attack:** In the test, another user deposits 5 ETH. `Attack` deposits 1 ETH, calls `withdraw()`, and keeps re-entering until the vault is empty, ending with 6 ETH.
 
-**The fix:** `SafeVault` follows checks-effects-interactions: it sets the
+**The fix:** `SafeVault` follows checks-effects-interactions: it sets the balance to zero *before* the external call, so a re-entrant call reverts.
 
 ## Deployed
 
