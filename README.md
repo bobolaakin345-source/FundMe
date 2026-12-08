@@ -1,66 +1,32 @@
-## Foundry
+# FundMe
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+A crowdfunding smart contract in Solidity, built and tested with [Foundry](https://book.getfoundry.sh/). It also includes a reentrancy attack demo and its fix.
 
-Foundry consists of:
+## Contents
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+| Path | What it is |
+|------|-----------|
+| `src/FundMe.sol` | Accepts ETH funding with a minimum USD value (via Chainlink price feed). The owner can withdraw. |
+| `src/PriceConverter.sol` | Converts ETH amounts to USD using a Chainlink `AggregatorV3Interface`. |
+| `src/vulnerable/VulnerableVault.sol` | **Intentionally insecure** vault that updates balances after the external call. |
+| `src/attacker/Attack.sol` | Exploit contract that re-enters `withdraw()` to drain the vault. |
+| `src/SafeVault.sol` | Fixed vault that zeroes the balance before sending ETH. |
+| `test/FundMe.t.sol` | Unit tests for funding, withdrawal, and gas comparison. |
+| `test/ReentrancyTest.t.sol` | Shows the exploit draining `VulnerableVault` and `SafeVault` blocking it. |
 
-## Documentation
+## FundMe features
 
-https://book.getfoundry.sh/
+- Minimum funding amount enforced in USD using a Chainlink ETH/USD price feed
+- Tracks funders and amounts funded
+- Owner-only `withdraw()` and a gas-optimized `cheaperWithdraw()` that reads the funders array into memory once
+- Tests use a `MockV3Aggregator`, so no network is needed
 
-## Usage
+## Reentrancy demo
 
-### Build
+> **Warning:** `VulnerableVault` and `Attack` are intentionally insecure and exist for learning only. Never use them in production.
 
-```shell
-$ forge build
-```
+**The bug:** `VulnerableVault.withdraw()` sends ETH with `call` *before* setting the caller's balance to zero. A malicious contract's `receive()` function can call `withdraw()` again while its balance is still non-zero.
 
-### Test
+**The attack:** In the test, another user deposits 5 ETH. `Attack` deposits 1 ETH, calls `withdraw()`, and keeps re-entering until the vault is empty, ending with 6 ETH.
 
-```shell
-$ forge test
-```
-
-### Format
-
-```shell
-$ forge fmt
-```
-
-### Gas Snapshots
-
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+**The fix:** `SafeVault` follows checks-effects-interactions: it sets the
