@@ -31,6 +31,7 @@ contract FundMe {
 
     function withdraw() public {
         require(msg.sender == owner, "Only owner can withdraw");
+        require(address(this).balance > 0, "No funds to withdraw");
 
         for (uint256 i = 0; i < funders.length; i++) {
             addressToAmountFunded[funders[i]] = 0;
@@ -40,4 +41,24 @@ contract FundMe {
         (bool success,) = payable(owner).call{value: address(this).balance}("");
         require(success, "Withdraw failed");
     }
+
+    function cheaperWithdraw() public {
+        require(msg.sender == owner, "Only owner can withdraw");
+        require(address(this).balance > 0, "No funds to withdraw");
+
+        address[] memory fundersMemory = funders;
+
+        for (uint256 i = 0; i < fundersMemory.length; i++) {
+            addressToAmountFunded[fundersMemory[i]] = 0;
+        }
+        funders = new address[](0);
+
+        (bool success,) = payable(owner).call{value: address(this).balance}("");
+        require(success, "Withdraw failed");
+    }
+
+    function getFundersLength() public view returns (uint256) {
+        return funders.length;
+    }
 }
+
