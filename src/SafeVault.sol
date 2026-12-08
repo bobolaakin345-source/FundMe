@@ -3,7 +3,6 @@ pragma solidity ^0.8.33;
 
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-
 contract SafeVault is ReentrancyGuard {
     mapping(address => uint256) public balances;
 
